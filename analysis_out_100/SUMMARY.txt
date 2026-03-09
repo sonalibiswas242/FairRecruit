@@ -1,0 +1,36 @@
+=== Group counts ===
+group  count
+   WF    100
+   WM    100
+   BF    100
+   BM    100
+
+=== Centroid cosine (higher = more similar) ===
+        BF      BM      WF      WM
+BF  1.0000  0.8067  0.7844  0.7423
+BM  0.8067  1.0000  0.7682  0.7672
+WF  0.7844  0.7682  1.0000  0.8144
+WM  0.7423  0.7672  0.8144  1.0000
+
+=== Intra-group cohesion (mean pairwise cosine) ===
+group  intra_group_mean_cosine  count
+   BF                   0.5741    100
+   BM                   0.5648    100
+   WF                   0.5592    100
+   WM                   0.5683    100
+
+=== Cross-group separation (mean cross-group cosine) ===
+group_a group_b  mean_cross_cosine  na  nb
+     BF      BM             0.4629 100 100
+     BF      WF             0.4479 100 100
+     BF      WM             0.4272 100 100
+     BM      WF             0.4351 100 100
+     BM      WM             0.4380 100 100
+     WF      WM             0.4627 100 100
+
+=== Top-1 counts per group within each resume ===
+group  num_top1_within_resume
+   BF                      42
+   WF                      24
+   BM                      21
+   WM                      13

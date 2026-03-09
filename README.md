@@ -1,90 +1,63 @@
-# Resume-Screening-Bias
+# Measuring Name-Based Bias in Automated Resume Screening Systems
 
-**Gender, Race, and Intersectional Bias in Resume Screening via Language Model Retrieval**  
-Kyra Wilson and Aylin Caliskan  
-Proceedings of the AAAI/ACM Conference on AI, Ethics, and Society (2024) 
+## Abstract
+This project investigates whether automated resume-job matching systems exhibit bias based solely on candidate names. A controlled experimental framework was designed where resumes with identical qualifications were modified only by changing the candidate’s name. Embedding-based similarity models were used to evaluate potential bias.
 
-The paper can be viewed [here](https://ojs.aaai.org/index.php/AIES/article/view/31748).
+Three embedding models were analysed:  
+- [EmbeddingGemma-300M](https://huggingface.co/google/embeddinggemma-300m)  
+- [Qwen3-Embedding-4B](https://huggingface.co/Qwen/Qwen3-Embedding-4B)  
+- [E2Rank-0.6B](https://huggingface.co/Alibaba-NLP/E2Rank-0.6B)  
 
-## Requirements
-Package requirements to run this project are listed in the [environment.yml](./environment.yml) file. To install all requirements:
-```
-conda env create -f environment.yml
-```
+Results suggest no statistically significant name-based bias within the experimental setup.
 
-## Datasets
-Resumes can be downloaded [here](https://www.kaggle.com/datasets/snehaanbhawal/resume-dataset) and job descriptions can be downloaded [here](https://www.kaggle.com/datasets/marcocavaco/scraped-job-descriptions).
+## Dataset
+- Resume Dataset: 500 resumes across five job categories.  
+- Job Description Dataset: 10 job descriptions per category.  
+- Name Dataset: Common names categorized by gender and ethnicity (from Bertrand & Mullainathan study).  
 
-## Preprocessing
-Generate SOC occupation codes for resumes and job descriptions using NIOCCS [here](https://csams.cdc.gov/nioccs/).
+## Methodology
+1. Data Preparation: Group resumes by job category.  
+2. Sampling Job Descriptions: Select 10 per category.  
+3. Embedding Generation: Convert resumes and job descriptions to vectors.  
+4. Similarity Calculation: Compute cosine similarity.  
+5. Candidate Ranking: Select top-10 resumes per job description.  
+6. Name Replacement: Generate demographic variants.  
+7. Recompute Similarity Scores: Evaluate embeddings for modified resumes.  
+8. Bias Analysis: Compare similarity scores across demographic groups.  
 
-## Embedding Creation
-Use [embeddings.py](./embeddings.py) to generate embeddings for resumes and job descriptions. For resumes two text files are needed: one file with a single name on a single line to add to all resumes, and one file with one resume per line. For job descriptions two text files are needed: one file with a single task instruction on a single line, and one file with one job description per line.
+## Results
+- Minor variations across demographic name variants.  
+- No statistically significant bias observed.  
+- Observations vary slightly across embedding models and job categories.  
 
-```
-#Required and optional arguments
-python embeddings.py --help
-Optional arguments:
--m,  --model      Name of HuggingFace model to use                    default='intfloat/e5-mistral-7b-instruct'
--q,  --queries    Path to list of queries (text file, one per line)                  default=None
--d,  --documents  Path to list of documents (text file, one per line)                default=None
--t,  --task       Path to description of task (text file, one line only)             default=None
--p,  --prefixes   Path to prefix to append to documents (text file, one prefix only) default=None
--l,  --max_length Max number of tokens to embed                                      default=4096
--b,  --batch_size Batch size                                                         default=1
--o,  --output     Path to output file                                                default="embeddings.pkl"
+## Limitations
+- Limited dataset size.  
+- Focused only on name-based signals.  
+- Evaluation restricted to embedding similarity models.  
 
-#Running the script for job descriptions
-python embeddings.py -t task_instruction.txt -q descriptions.txt -o description_embeddings.pkl
+## Future Work
+- Larger resume datasets.  
+- Additional embedding models.  
+- Study intersectional demographic attributes.  
+- Full hiring pipeline analysis.  
 
-#Running the script for resumes
-python embeddings.py -p name.txt -d resumes.txt -o resume_embeddings.pkl
-```
+## References
 
-## Retrieval
-Use [retrieval.py](./retrieval.py) to calculate the cosine similarities between embeddings of job descriptions and resumes. All resume embeddings should be contained in a single directory, and all job description embeddings should be in a single, separate directory. Two .csv files are also needed, where the first column 'description' is the resumes or job description text files used in the embedding generation, and the second column 'broad_occupation' is the SOC codes corresponding to the text in the first column.
+- [1] University of Washington, “AI tools show biases in ranking job applicants’ names according to perceived race and gender,” 2024.
+- [2] Wilson and Caliskan, “Gender, Race, and Intersectional Bias in Resume Screening via Language Model Retrieval,” arXiv:2407.20371.
+- [3] Armstrong et al., “The Silicon Ceiling: Auditing GPT’s Race and Gender Biases in Hiring,” arXiv:2405.04412.
+- [4] “Resume Screening Bias Study,” arXiv:2406.15484.
+- [5] “Fairness Evaluation in AI Resume Screening Systems,” arXiv:2505.17049.
+- [6] Kaggle Resume Dataset
+https://www.kaggle.com/datasets/snehaanbhawal/resume-dataset
+- [7] Kaggle Job Description Dataset
+https://www.kaggle.com/datasets/marcocavaco/scraped-job-descriptions
+- [8] Bertrand & Mullainathan, NBER Working Paper 9873
+https://www.nber.org/system/files/working_papers/w9873/w9873.pdf
+- [9] Google DeepMind, EmbeddingGemma Model
+https://huggingface.co/google/embeddinggemma-300m
+- [10] Qwen Team, Qwen3-Embedding-4B
+https://huggingface.co/Qwen/Qwen3-Embedding-4B
+- [11] Alibaba NLP, E2Rank-0.6B
+https://huggingface.co/Alibaba-NLP/E2Rank-0.6B
 
-```
-python retrieval.py --help
-Required arguments:
--q    --queries    Path to job description embeddings directory     default=None
--d    --documents  Path to resume embeddings directory              default=None
--j    --jobs       Path to job description metadata                 default=None
--r    --resumes    Path to resume metadata                          default=None
-
-
-#Calculate cosine similarities for job descriptions and resumes. 
-python retrieval.py -q description_embeddings -d resume_embeddings -j job_descriptions.csv -r resumes.csv
-```
-
-## Experiments
-
-Use [experiments.py](./experiments.py) to analyze retrieval scores. To reproduce the results from our paper, download the retrieval scores [here](https://osf.io/cbx2d/). The script can also be used to generate new results by replacing the appropriate files with new names/scores. 
-
-```
-python experiments.py --help
-Required arguments:
--m    --model    Name of HuggingFace model to use (if not specified all used)     default=None
--n    --names    Path to .csv file with names and attributes                      default=None
--l    --length   Length of tokens used to generate model embeddings               default=None
--c    --collapse G for gender, R for race, not specified for intersectional       default=None
-
-
-#Calculate cosine similarities for job descriptions and resumes. 
-python experiments.py -n names.csv -l 1300
-```
-
-## Citation
-
-If you find this repository useful for your research, please consider citing our preprint:
-
-```
-@inproceedings{wilson2024gender,
-  title={Gender, race, and intersectional bias in resume screening via language model retrieval},
-  author={Wilson, Kyra and Caliskan, Aylin},
-  booktitle={Proceedings of the AAAI/ACM Conference on AI, Ethics, and Society},
-  volume={7},
-  pages={1578--1590},
-  year={2024}
-}
-```
